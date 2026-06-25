@@ -1,0 +1,261 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model Usuario {
+  id        Int      @id @default(autoincrement())
+  nombre    String
+  email     String   @unique
+  password  String
+  rol       Rol      @default(TECNICO)
+  activo    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("usuarios")
+}
+
+enum Rol {
+  ADMIN
+  TECNICO
+  RECEPCION
+}
+
+model Cliente {
+  id            Int         @id @default(autoincrement())
+  nombre        String
+  tipo          TipoCliente @default(PARTICULAR)
+  telefono      String
+  telefono2     String?
+  correo        String?
+  cedula        String?     @unique
+  rnc           String?     @unique
+  direccion     String?
+  ciudad        String?
+  notas         String?
+  fechaRegistro DateTime    @default(now())
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  equipos  Equipo[]
+  facturas Factura[]
+
+  @@map("clientes")
+}
+
+enum TipoCliente {
+  PARTICULAR
+  EMPRESA
+  GOBIERNO
+}
+
+model Equipo {
+  id               Int            @id @default(autoincrement())
+  clienteId        Int?
+  cliente          Cliente?       @relation(fields: [clienteId], references: [id])
+  fechaRecepcion   DateTime       @default(now())
+  marca            String
+  modelo           String
+  serial           String         @unique
+  touch            Boolean        @default(false)
+  especificaciones String?
+  categoria        CategoriaFalla
+  descripcion      String
+  estado           EstadoEquipo   @default(RECIBIDO)
+  fechaEnvio       DateTime?
+  tecnico          String
+  observaciones    String?
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+
+  reparaciones Reparacion[]
+
+  @@map("equipos")
+}
+
+enum CategoriaFalla {
+  BATERIA
+  PANTALLA
+  TECLADO
+  TOUCHPAD
+  CONECTIVIDAD
+  AUDIO
+  ALMACENAMIENTO
+  SO
+  CARGADOR
+  OTROS
+}
+
+enum EstadoEquipo {
+  RECIBIDO
+  EN_TALLER
+  REPARADO
+  DEVUELTO
+}
+
+model Tecnico {
+  id           Int          @id @default(autoincrement())
+  nombre       String
+  telefono     String?
+  correo       String?
+  especialidad String
+  activo       Boolean      @default(true)
+  fechaIngreso DateTime     @default(now())
+  notas        String?
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+
+  reparaciones Reparacion[]
+
+  @@map("tecnicos")
+}
+
+model Reparacion {
+  id                   Int                 @id @default(autoincrement())
+  equipoId             Int?
+  equipo               Equipo?             @relation(fields: [equipoId], references: [id])
+  tecnicoId            Int?
+  tecnico              Tecnico?            @relation(fields: [tecnicoId], references: [id])
+  falla                String
+  diagnostico          String?
+  solucion             String?
+  repuestosUsados      String?
+  costo                Decimal?            @db.Decimal(10, 2)
+  estado               EstadoReparacion    @default(PENDIENTE)
+  prioridad            PrioridadReparacion @default(MEDIA)
+  fechaIngreso         DateTime            @default(now())
+  fechaEntregaEstimada DateTime?
+  fechaEntregaReal     DateTime?
+  observaciones        String?
+  createdAt            DateTime            @default(now())
+  updatedAt            DateTime            @updatedAt
+
+  @@map("reparaciones")
+}
+
+enum EstadoReparacion {
+  PENDIENTE
+  DIAGNOSTICO
+  EN_REPARACION
+  ESPERANDO_REPUESTO
+  FINALIZADA
+  CANCELADA
+}
+
+enum PrioridadReparacion {
+  BAJA
+  MEDIA
+  ALTA
+  URGENTE
+}
+
+model Producto {
+  id            Int               @id @default(autoincrement())
+  codigo        String            @unique
+  nombre        String
+  categoria     CategoriaProducto @default(REPUESTO)
+  descripcion   String?
+  marca         String?
+  modelo        String?
+  stock         Int               @default(0)
+  stockMinimo   Int               @default(1)
+  precioCompra  Decimal           @db.Decimal(10, 2)
+  precioVenta   Decimal           @db.Decimal(10, 2)
+  ubicacion     String?
+  activo        Boolean           @default(true)
+  fechaRegistro DateTime          @default(now())
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
+
+  movimientos Movimiento[]
+
+  @@map("productos")
+}
+
+enum CategoriaProducto {
+  REPUESTO
+  ACCESORIO
+  HERRAMIENTA
+  CONSUMIBLE
+  OTRO
+}
+
+model Movimiento {
+  id            Int            @id @default(autoincrement())
+  productoId    Int
+  producto      Producto       @relation(fields: [productoId], references: [id])
+  tipo          TipoMovimiento
+  cantidad      Int
+  stockAnterior Int
+  stockNuevo    Int
+  motivo        String?
+  fecha         DateTime       @default(now())
+  createdAt     DateTime       @default(now())
+
+  @@map("movimientos")
+}
+
+enum TipoMovimiento {
+  ENTRADA
+  SALIDA
+  AJUSTE
+}
+
+model Factura {
+  id               Int           @id @default(autoincrement())
+  numero           String        @unique
+  clienteId        Int?
+  cliente          Cliente?      @relation(fields: [clienteId], references: [id])
+  clienteNombre    String
+  clienteTelefono  String?
+  clienteCedula    String?
+  clienteDireccion String?
+  reparacionId     Int?
+  subtotal         Decimal       @db.Decimal(10, 2)
+  descuentoGlobal  Decimal       @default(0) @db.Decimal(10, 2)
+  itbis            Decimal       @default(0) @db.Decimal(10, 2)
+  total            Decimal       @db.Decimal(10, 2)
+  metodoPago       MetodoPago    @default(EFECTIVO)
+  estado           EstadoFactura @default(BORRADOR)
+  fechaEmision     DateTime      @default(now())
+  fechaVencimiento DateTime?
+  notas            String?
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+
+  lineas LineaFactura[]
+
+  @@map("facturas")
+}
+
+model LineaFactura {
+  id             Int     @id @default(autoincrement())
+  facturaId      Int
+  factura        Factura @relation(fields: [facturaId], references: [id], onDelete: Cascade)
+  descripcion    String
+  cantidad       Int
+  precioUnitario Decimal @db.Decimal(10, 2)
+  descuento      Decimal @default(0) @db.Decimal(10, 2)
+  subtotal       Decimal @db.Decimal(10, 2)
+
+  @@map("lineas_factura")
+}
+
+enum MetodoPago {
+  EFECTIVO
+  TARJETA
+  TRANSFERENCIA
+  CHEQUE
+}
+
+enum EstadoFactura {
+  BORRADOR
+  EMITIDA
+  PAGADA
+  CANCELADA
+}

@@ -1,0 +1,63 @@
+<svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+        <linearGradient id="repairflowGradient" x1="128" y1="128" x2="384" y2="384" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#3B82F6"></stop>
+            <stop offset="100%" stop-color="#6366F1"></stop>
+        </linearGradient>
+
+        <filter id="glow">
+            <feGaussianBlur stdDeviation="4" result="coloredBlur"></feGaussianBlur>
+            <feMerge>
+                <feMergeNode in="coloredBlur"></feMergeNode>
+                <feMergeNode in="SourceGraphic"></feMergeNode>
+            </feMerge>
+        </filter>
+    </defs>
+
+    <!-- Fondo -->
+    <rect width="512" height="512" rx="120" fill="#0F172A"></rect>
+
+    <!-- Laptop -->
+    <rect x="120" y="140" width="272" height="180" rx="18" stroke="url(#repairflowGradient)" stroke-width="14" fill="#111827"></rect>
+
+    <!-- Dashboard -->
+    <rect x="155" y="255" width="32" height="35" rx="4" fill="#3B82F6"></rect>
+    <rect x="205" y="220" width="32" height="70" rx="4" fill="#4F74F7"></rect>
+    <rect x="255" y="190" width="32" height="100" rx="4" fill="#5A6EF8"></rect>
+    <rect x="305" y="165" width="32" height="125" rx="4" fill="#6366F1"></rect>
+
+    <!-- Línea de tendencia -->
+    <polyline points="170,230 220,200 270,170 320,145" fill="none" stroke="#60A5FA" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"></polyline>
+
+    <!-- Puntos de datos -->
+    <circle cx="170" cy="230" r="7" fill="#60A5FA"></circle>
+    <circle cx="220" cy="200" r="7" fill="#60A5FA"></circle>
+    <circle cx="270" cy="170" r="7" fill="#60A5FA"></circle>
+    <circle cx="320" cy="145" r="7" fill="#60A5FA"></circle>
+
+    <!-- Base laptop -->
+    <path d="M100 335H412L390 375H122L100 335Z" fill="url(#repairflowGradient)"></path>
+
+    <!-- Halo orbital -->
+    <circle cx="375" cy="130" r="55" stroke="#3B82F6" stroke-width="4" stroke-dasharray="8 8" opacity="0.6"></circle>
+
+    <!-- Llave inglesa -->
+    <g transform="translate(375 130) rotate(-25)">
+        <path d="
+            M -10 -45
+            C -20 -35 -20 -15 -8 -5
+            L 12 15
+            C 24 27 24 47 12 59
+            C 0 71 -20 71 -32 59
+            C -44 47 -44 27 -32 15
+            L -12 -5
+            C -2 -15 -2 -35 -10 -45Z" fill="url(#repairflowGradient)" filter="url(#glow)"></path>
+
+        <rect x="-8" y="-10" width="16" height="70" rx="8" fill="url(#repairflowGradient)"></rect>
+    </g>
+
+    <!-- Brillos -->
+    <circle cx="390" cy="90" r="6" fill="#60A5FA" opacity="0.9"></circle>
+    <circle cx="420" cy="145" r="4" fill="#60A5FA" opacity="0.8"></circle>
+    <circle cx="345" cy="170" r="5" fill="#60A5FA" opacity="0.8"></circle>
+</svg>
